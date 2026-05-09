@@ -1,0 +1,16 @@
+# trained model weights (too large for git — reproduce with train.py)
+models/
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# matplotlib output already committed in figures/
+results/comparison.png
+
+readme.md

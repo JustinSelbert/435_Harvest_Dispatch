@@ -1,0 +1,73 @@
+# Simulation parameters — unconstrained environment.
+
+# Farm
+n_fields: 6
+harvest_rate_mean: 0.8   # Poisson lambda (bins/step) at baseline time-of-day
+harvest_rate_std: 0.3    # randomized per field per episode
+shelf_life: 35           # steps before a bin spoils (~2.5–3 round trips)
+max_field_queue: 50      # field stops accepting new bins beyond this (capacity)
+
+# Harvest time-of-day profile (linear taper from morning to afternoon)
+morning_peak: 2.0        # rate multiplier at step 0
+afternoon_low: 0.3       # rate multiplier at last step
+
+# Fleet — sized so a perfect policy can deliver almost everything,
+# but a careless policy leaves 20-40% of bins to spoil
+n_trucks: 5
+truck_capacity: 10       # bins per truck
+truck_speed: 2.5         # km per step
+loading_time: 2          # steps to load bins at a field
+
+# Packinghouses
+n_packinghouses: 3
+queue_capacity: 50       # max bins waiting at each PH
+service_rate: 6          # bins processed per step per PH
+
+# Grid (positions are in km)
+grid_size: 10.0
+# Fixed layout — agent no longer has to generalize across random positions.
+# Chosen to create a meaningful routing problem: fields span the grid,
+# PHs are somewhat central but not equidistant from all fields.
+fixed_field_positions:
+  - [1.0, 1.5]
+  - [1.0, 8.5]
+  - [5.0, 5.0]
+  - [9.0, 2.0]
+  - [9.0, 8.0]
+  - [5.0, 0.5]
+fixed_ph_positions:
+  - [3.0, 5.0]
+  - [7.0, 5.0]
+  - [5.0, 8.0]
+
+# Reward weights
+# spoilage_penalty : hard penalty per bin that hits shelf_life (discarded)
+# overflow_penalty : hard penalty per bin lost because PH queue was full
+# urgency_penalty  : soft gradient signal: sum(urgency * bins) per step,
+#                    where urgency = oldest_age / shelf_life (continuous push
+#                    to act before bins expire, not just after)
+# idle_truck_penalty: per idle truck when bins exist (keeps fleet utilized)
+spoilage_penalty: 10.0
+overflow_penalty: 5.0
+urgency_penalty: 0.3
+idle_truck_penalty: 0.3
+
+# Episode
+episode_steps: 200
+
+# Training
+total_timesteps: 2000000
+n_envs: 4
+learning_rate: 0.0003
+n_steps: 2048
+batch_size: 64
+n_epochs: 10
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.01
+seed: 42
+
+# Evaluation
+eval_episodes: 100
+eval_seed: 100

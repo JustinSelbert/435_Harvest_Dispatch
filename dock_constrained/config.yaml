@@ -1,0 +1,70 @@
+# Simulation parameters — dock-constrained environment.
+# Key differences from the unconstrained variant:
+#   - dock_capacity: 2 trucks can unload simultaneously per PH (unconstrained is unlimited).
+#     Forces RL to plan around PH congestion — routing all trucks to one PH creates
+#     a queue that wastes time. MIP's greedy one-step assignment cannot anticipate this.
+#   - shelf_life: 25 steps (tighter window, more urgency)
+#   - morning_peak: 2.5x (larger early burst)
+
+# Farm
+n_fields: 6
+harvest_rate_mean: 0.8
+harvest_rate_std: 0.3
+shelf_life: 25
+max_field_queue: 50
+
+# Harvest time-of-day profile
+morning_peak: 2.5
+afternoon_low: 0.3
+
+# Fleet
+n_trucks: 5
+truck_capacity: 10
+truck_speed: 2.5
+loading_time: 2
+
+# Packinghouses
+n_packinghouses: 3
+queue_capacity: 50
+service_rate: 6
+dock_capacity: 2         # max trucks unloading simultaneously per PH
+
+# Grid
+grid_size: 10.0
+fixed_field_positions:
+  - [1.0, 1.5]
+  - [1.0, 8.5]
+  - [5.0, 5.0]
+  - [9.0, 2.0]
+  - [9.0, 8.0]
+  - [5.0, 0.5]
+fixed_ph_positions:
+  - [3.0, 5.0]
+  - [7.0, 5.0]
+  - [5.0, 8.0]
+
+# Reward weights
+spoilage_penalty: 10.0
+overflow_penalty: 5.0
+urgency_penalty: 0.3
+idle_truck_penalty: 0.3
+
+# Episode
+episode_steps: 200
+
+# Training
+total_timesteps: 2000000
+n_envs: 4
+learning_rate: 0.0003
+n_steps: 2048
+batch_size: 64
+n_epochs: 10
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.01
+seed: 42
+
+# Evaluation
+eval_episodes: 100
+eval_seed: 100
